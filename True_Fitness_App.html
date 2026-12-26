@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>True Fitness — Studio Pass & Flow</title>
+  <link id="dynamicFavicon" rel="icon" type="image/png" href="" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="" />
+  <link id="dynamicManifest" rel="manifest" href="" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="True Fitness" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#09090B',
+              surface: '#121316',
+              elevated: '#181A1F',
+              ink: '#FAFAFA',
+              muted: '#9CA3AF',
+              border: '#24272E',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090B;
+      color: #FAFAFA;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      header, nav, #toast, #publishModal { display: none !important; }
+      body { background: #FFFFFF !important; color: #111111 !important; }
+    }
+  </style>
+</head>
+<body class="bg-studio-bg text-studio-ink min-h-screen pb-24 selection:bg-white selection:text-black">
+  <header class="sticky top-0 z-30 bg-studio-bg/90 backdrop-blur-md border-b border-studio-border">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="headerLogoWrap" class="w-11 h-11 rounded-full border border-white/30 bg-black flex items-center justify-center overflow-hidden shrink-0 shadow-md"></div>
+        <div class="truncate">
+          <div id="headerStudioTitle" class="font-display text-sm font-semibold tracking-[0.22em] uppercase leading-none truncate">True Fitness</div>
+          <div class="text-[10px] tracking-[0.18em] uppercase text-studio-muted mt-1">Pass &amp; Flow</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="memberSelect" class="text-xs bg-studio-surface border border-studio-border rounded-full px-3 py-1.5 text-studio-ink focus:outline-none focus:border-white max-w-[125px] sm:max-w-none"></select>
+        <button id="openPublishBtn" type="button" class="text-xs bg-white text-black font-medium rounded-full px-3.5 py-1.5 tracking-[0.1em] uppercase hover:opacity-90 transition">Publish</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[90%] bg-white text-black text-xs font-medium tracking-wide px-4 py-3 rounded-full shadow-2xl flex items-center justify-between gap-3">
+    <span id="toastText"></span>
+    <button id="toastClose" type="button" class="text-black/70 hover:text-black text-sm leading-none">&times;</button>
+  </div>
+
+  <div id="publishModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-surface border border-studio-border rounded-3xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-[10px] tracking-[0.22em] uppercase text-studio-muted">Go Live Free · Zero Credits</p>
+          <h2 class="font-display text-xl font-medium tracking-tight mt-1">Publish &amp; Share Link</h2>
+        </div>
+        <button id="closePublishBtn" type="button" class="text-studio-muted hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs text-studio-muted leading-relaxed">
+        <div class="bg-studio-bg border border-studio-border rounded-2xl p-4 space-y-2">
+          <div class="text-white font-medium">Download index.html</div>
+          <p>Save <span class="text-white">index.html</span> and upload to GitHub Pages or Cloudflare Pages.</p>
+          <div class="pt-1 flex flex-wrap gap-2">
+            <button id="downloadHtmlBtn" type="button" class="px-3.5 py-2 rounded-full bg-white text-black font-medium tracking-[0.1em] uppercase">Download index.html</button>
+            <button id="copyUrlBtn" type="button" class="px-3.5 py-2 rounded-full border border-studio-border text-white tracking-[0.1em] uppercase hover:border-white">Copy Current URL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-6">
+    <section id="tab-classes" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p class="text-[11px] tracking-[0.22em] uppercase text-studio-muted">Weekly Schedule</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-light tracking-tight mt-1">Classes</h1>
+        </div>
+        <p id="bookingSummary" class="text-xs text-studio-muted"></p>
+      </div>
+      <div id="categoryBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="classesList" class="grid grid-cols-1 gap-3"></div>
+    </section>
+
+    <section id="tab-pass" class="tab-panel hidden space-y-6">
+      <div>
+        <p class="text-[11px] tracking-[0.22em] uppercase text-studio-muted">Digital Membership</p>
+        <h1 class="font-display text-2xl sm:text-3xl font-light tracking-tight mt-1">My Pass</h1>
+      </div>
+      <div id="passCard" class="bg-gradient-to-br from-studio-elevated to-studio-surface border border-studio-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl"></div>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs tracking-[0.18em] uppercase text-studio-muted">Upcoming Bookings</h2>
+          <span id="bookingsCount" class="text-xs text-studio-muted"></span>
+        </div>
+        <div id="myBookingsList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <section id="tab-checkin" class="tab-panel hidden space-y-6">
+      <div>
+        <p class="text-[11px] tracking-[0.22em] uppercase text-studio-muted">Reception Desk</p>
+        <h1 class="font-display text-2xl sm:text-3xl font-light tracking-tight mt-1">Check-In</h1>
+      </div>
+      <div id="checkinLock" class="bg-studio-surface border border-studio-border rounded-3xl p-6 sm:p-8 max-w-md space-y-4">
+        <div class="text-sm font-medium">Staff PIN Required</div>
+        <p class="text-xs text-studio-muted">Default demo PIN: <span class="font-medium text-white">7492</span></p>
+        <div class="flex gap-2">
+          <input id="staffPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-studio-bg border border-studio-border rounded-xl px-4 py-3 text-center tracking-[0.4em] text-base text-white" />
+          <button id="unlockStaffBtn" type="button" class="px-5 py-3 rounded-xl bg-white text-black font-medium text-xs tracking-[0.14em] uppercase">Unlock</button>
+        </div>
+        <p id="staffPinError" class="text-xs text-red-400 hidden">Incorrect 4-digit staff PIN.</p>
+      </div>
+      <div id="checkinPanel" class="hidden space-y-5">
+        <div class="flex items-center justify-between bg-studio-surface border border-studio-border rounded-2xl px-4 py-3">
+          <span class="text-xs tracking-[0.14em] uppercase text-studio-muted">Staff Mode Active</span>
+          <button id="lockStaffBtn" type="button" class="text-xs underline underline-offset-4 text-white">Lock</button>
+        </div>
+        <div class="bg-studio-surface border border-studio-border rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="checkinQuery" type="text" placeholder="Search name, phone, or TF-ID..." class="flex-1 bg-studio-bg border border-studio-border rounded-xl px-4 py-3 text-sm text-white" />
+            <button id="checkinSubmitBtn" type="button" class="px-5 py-3 rounded-xl bg-white text-black font-medium text-xs tracking-[0.14em] uppercase">Log Check-In</button>
+          </div>
+          <div id="checkinMatches" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="checkinsLog" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <section id="tab-admin" class="tab-panel hidden space-y-6">
+      <div>
+        <p class="text-[11px] tracking-[0.22em] uppercase text-studio-muted">Gym Owner Controls</p>
+        <h1 class="font-display text-2xl sm:text-3xl font-light tracking-tight mt-1">Admin</h1>
+      </div>
+      <div id="adminLock" class="bg-studio-surface border border-studio-border rounded-3xl p-6 sm:p-8 max-w-md space-y-4">
+        <div class="text-sm font-medium">Gym Owner PIN Required</div>
+        <p class="text-xs text-studio-muted">Default demo PIN: <span class="font-medium text-white">839201</span></p>
+        <div class="flex gap-2">
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full bg-studio-bg border border-studio-border rounded-xl px-4 py-3 text-center tracking-[0.35em] text-base text-white" />
+          <button id="unlockAdminBtn" type="button" class="px-5 py-3 rounded-xl bg-white text-black font-medium text-xs tracking-[0.14em] uppercase">Unlock</button>
+        </div>
+        <p id="adminPinError" class="text-xs text-red-400 hidden">Incorrect 6-digit owner PIN.</p>
+      </div>
+      <div id="adminPanel" class="hidden space-y-6">
+        <div class="flex items-center justify-between bg-studio-surface border border-studio-border rounded-2xl px-4 py-3">
+          <span class="text-xs tracking-[0.14em] uppercase text-studio-muted">Gym Owner Mode Active</span>
+          <button id="lockAdminBtn" type="button" class="text-xs underline underline-offset-4 text-white">Lock</button>
+        </div>
+        <div class="bg-studio-surface border border-studio-border rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-4">
+            <div id="adminLogoPreview" class="w-20 h-20 rounded-full border border-white/30 bg-black flex items-center justify-center overflow-hidden shrink-0"></div>
+            <div class="flex-1 space-y-2">
+              <input id="studioNameInput" type="text" placeholder="Studio Name" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2 text-sm text-white" />
+              <label class="inline-block cursor-pointer px-4 py-2 rounded-xl bg-white text-black font-medium text-xs tracking-[0.12em] uppercase">
+                Upload Logo Image
+                <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+        <div id="adminMembersList" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-studio-bg/95 backdrop-blur-md border-t border-studio-border">
+    <div class="max-w-3xl mx-auto grid grid-cols-4">
+      <button data-tab="classes" class="nav-btn py-3.5 text-[10px] tracking-[0.14em] uppercase text-white font-medium" type="button">Classes</button>
+      <button data-tab="pass" class="nav-btn py-3.5 text-[10px] tracking-[0.14em] uppercase text-studio-muted" type="button">My Pass</button>
+      <button data-tab="checkin" class="nav-btn py-3.5 text-[10px] tracking-[0.14em] uppercase text-studio-muted" type="button">Check-In</button>
+      <button data-tab="admin" class="nav-btn py-3.5 text-[10px] tracking-[0.14em] uppercase text-studio-muted" type="button">Admin</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'true_fitness_studio_v3';
+      const defaultState = {
+        activeTab: 'classes',
+        activeMemberId: 'TF-101',
+        selectedCategory: 'All',
+        staffUnlocked: false,
+        adminUnlocked: false,
+        branding: { studioName: 'TRUE FITNESS', logoDataUrl: '' },
+        pins: { staff: '7492', admin: '839201' },
+        members: [
+          { id: 'TF-101', name: 'Aung Kyaw', phone: '0979001122', passType: 'Monthly Unlimited', expiry: '2027-01-25', status: 'Active' },
+          { id: 'TF-102', name: 'Su Myat Noe', phone: '0942003344', passType: '10-Class Pack', expiry: '2027-02-10', status: 'Active' },
+        ],
+        classes: [
+          { id: 'c1', name: 'Les Mills Body Combat', category: 'Body Combat', coach: 'Coach Kyaw Zin', time: 'Sat 26 Dec · 17:00–18:00', capacity: 22, booked: 15 },
+          { id: 'c2', name: 'Hyrox Engine & Sled', category: 'Hyrox', coach: 'Coach Htet', time: 'Sat 26 Dec · 18:30–19:30', capacity: 16, booked: 13 },
+          { id: 'c3', name: 'Sunrise Vinyasa Yoga', category: 'Yoga', coach: 'Coach May', time: 'Sun 27 Dec · 08:00–09:00', capacity: 18, booked: 9 },
+        ],
+        bookings: [],
+        checkIns: [],
+      };
+      let state = (() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? { ...structuredClone(defaultState), ...JSON.parse(raw), staffUnlocked: false, adminUnlocked: false } : structuredClone(defaultState);
+        } catch (e) { return structuredClone(defaultState); }
+      })();
+      const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, staffUnlocked: false, adminUnlocked: false }));
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const showToast = (m) => {
+        const t = document.getElementById('toast');
+        document.getElementById('toastText').textContent = m;
+        t.classList.remove('hidden');
+        clearTimeout(window._tt);
+        window._tt = setTimeout(() => t.classList.add('hidden'), 3000);
+      };
+      const getLogoSvg = () => `<svg class="w-full h-full" viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="98" fill="#000"/><path d="M26 75H39L32 84H26V75Z" fill="#FFF"/><path d="M44 75H67L60 84H52V104L44 111V75Z" fill="#FFF"/><text x="72" y="104" fill="#FFF" font-family="Inter,Arial" font-weight="500" font-size="37" letter-spacing="3">RUE</text><text x="100" y="131" text-anchor="middle" fill="#FFF" font-family="Inter,Arial" font-size="22" letter-spacing="4.5">FITNESS</text></svg>`;
+      const getLogoHtml = () => state.branding.logoDataUrl ? `<img src="${esc(state.branding.logoDataUrl)}" class="w-full h-full object-cover rounded-full" />` : getLogoSvg();
+      const getMember = () => state.members.find((m) => m.id === state.activeMemberId) || state.members[0];
+
+      function renderAll() {
+        document.getElementById('headerLogoWrap').innerHTML = getLogoHtml();
+        document.getElementById('headerStudioTitle').textContent = state.branding.studioName;
+        const sel = document.getElementById('memberSelect');
+        sel.innerHTML = state.members.map((m) => `<option value="${esc(m.id)}" ${m.id === state.activeMemberId ? 'selected' : ''}>${esc(m.name)} (${esc(m.id)})</option>`).join('');
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${state.activeTab}`));
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          const a = b.dataset.tab === state.activeTab;
+          b.classList.toggle('text-white', a);
+          b.classList.toggle('text-studio-muted', !a);
+        });
+        const cats = ['All', 'Body Combat', 'Hyrox', 'Yoga'];
+        document.getElementById('categoryBar').innerHTML = cats.map((c) => `<button type="button" data-cat="${esc(c)}" class="cat-btn px-4 py-2 rounded-full text-xs border ${state.selectedCategory === c ? 'bg-white text-black border-white' : 'bg-studio-surface text-white border-studio-border'}">${esc(c)}</button>`).join('');
+        const mem = getMember();
+        const bookedIds = new Set(state.bookings.filter((b) => b.memberId === mem.id).map((b) => b.classId));
+        const list = state.selectedCategory === 'All' ? state.classes : state.classes.filter((c) => c.category === state.selectedCategory);
+        document.getElementById('classesList').innerHTML = list.map((c) => {
+          const isB = bookedIds.has(c.id);
+          return `<div class="bg-studio-surface border border-studio-border rounded-2xl p-5 flex items-center justify-between gap-4"><div><div class="text-xs text-studio-muted">${esc(c.category)}</div><div class="font-display text-lg">${esc(c.name)}</div><div class="text-xs text-studio-muted">${esc(c.coach)} · ${esc(c.time)}</div></div><button type="button" data-book="${esc(c.id)}" class="book-btn px-4 py-2 rounded-full text-xs uppercase ${isB ? 'border border-white text-white' : 'bg-white text-black font-medium'}">${isB ? 'Booked ✓' : 'Book'}</button></div>`;
+        }).join('');
+        document.getElementById('passCard').innerHTML = `<div><span class="text-[10px] uppercase px-3 py-1 rounded-full bg-white text-black font-medium">${esc(mem.status)}</span><h3 class="text-2xl font-light mt-3">${esc(mem.name)}</h3><p class="text-xs text-studio-muted">${esc(mem.passType)} · ID: ${esc(mem.id)}</p></div>`;
+        document.getElementById('myBookingsList').innerHTML = state.bookings.filter((b) => b.memberId === mem.id).map((b) => {
+          const c = state.classes.find((x) => x.id === b.classId);
+          return `<div class="bg-studio-surface border border-studio-border rounded-2xl px-4 py-3 text-sm">${esc(c ? c.name : b.classId)}</div>`;
+        }).join('') || '<div class="text-xs text-studio-muted">No bookings yet.</div>';
+        document.getElementById('checkinLock').classList.toggle('hidden', state.staffUnlocked);
+        document.getElementById('checkinPanel').classList.toggle('hidden', !state.staffUnlocked);
+        document.getElementById('checkinsLog').innerHTML = state.checkIns.slice(0, 10).map((x) => `<div class="bg-studio-surface border border-studio-border rounded-2xl px-4 py-3 text-xs flex justify-between"><span>${esc(x.memberName)}</span><span class="text-studio-muted">${esc(x.time)}</span></div>`).join('');
+        document.getElementById('adminLock').classList.toggle('hidden', state.adminUnlocked);
+        document.getElementById('adminPanel').classList.toggle('hidden', !state.adminUnlocked);
+        document.getElementById('adminLogoPreview').innerHTML = getLogoHtml();
+        document.getElementById('studioNameInput').value = state.branding.studioName;
+        document.getElementById('adminMembersList').innerHTML = state.members.map((m) => `<div class="bg-studio-surface border border-studio-border rounded-2xl px-4 py-3 text-sm flex justify-between"><span>${esc(m.name)} (${esc(m.id)})</span><span class="text-xs text-studio-muted">${esc(m.status)}</span></div>`).join('');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => { state.activeTab = b.dataset.tab; saveState(); renderAll(); }));
+      document.getElementById('memberSelect').addEventListener('change', (e) => { state.activeMemberId = e.target.value; saveState(); renderAll(); });
+      document.getElementById('categoryBar').addEventListener('click', (e) => { const b = e.target.closest('.cat-btn'); if (b) { state.selectedCategory = b.dataset.cat; renderAll(); } });
+      document.getElementById('classesList').addEventListener('click', (e) => {
+        const b = e.target.closest('.book-btn'); if (!b) return;
+        const mem = getMember(), id = b.dataset.book;
+        const idx = state.bookings.findIndex((x) => x.memberId === mem.id && x.classId === id);
+        if (idx >= 0) state.bookings.splice(idx, 1); else state.bookings.unshift({ id: 'b' + Date.now(), memberId: mem.id, classId: id });
+        saveState(); renderAll(); showToast('Updated booking.');
+      });
+      document.getElementById('unlockStaffBtn').addEventListener('click', () => {
+        if (document.getElementById('staffPinInput').value.trim() === state.pins.staff) { state.staffUnlocked = true; renderAll(); }
+        else document.getElementById('staffPinError').classList.remove('hidden');
+      });
+      document.getElementById('lockStaffBtn').addEventListener('click', () => { state.staffUnlocked = false; renderAll(); });
+      document.getElementById('checkinSubmitBtn').addEventListener('click', () => {
+        const q = document.getElementById('checkinQuery').value.trim().toLowerCase();
+        const m = state.members.find((x) => x.name.toLowerCase().includes(q) || x.id.toLowerCase().includes(q));
+        if (!m) return showToast('Not found.');
+        state.checkIns.unshift({ memberName: m.name, time: new Date().toLocaleTimeString() });
+        saveState(); renderAll(); showToast(`Checked in ${m.name}`);
+      });
+      document.getElementById('unlockAdminBtn').addEventListener('click', () => {
+        if (document.getElementById('adminPinInput').value.trim() === state.pins.admin) { state.adminUnlocked = true; renderAll(); }
+        else document.getElementById('adminPinError').classList.remove('hidden');
+      });
+      document.getElementById('lockAdminBtn').addEventListener('click', () => { state.adminUnlocked = false; renderAll(); });
+      document.getElementById('studioNameInput').addEventListener('change', (e) => { state.branding.studioName = e.target.value.trim() || 'TRUE FITNESS'; saveState(); renderAll(); });
+      document.getElementById('logoFileInput').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = () => { state.branding.logoDataUrl = String(r.result); saveState(); renderAll(); }; r.readAsDataURL(f);
+      });
+      document.getElementById('openPublishBtn').addEventListener('click', () => document.getElementById('publishModal').classList.remove('hidden'));
+      document.getElementById('closePublishBtn').addEventListener('click', () => document.getElementById('publishModal').classList.add('hidden'));
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'index.html'; a.click();
+      });
+      document.getElementById('copyUrlBtn').addEventListener('click', () => { navigator.clipboard?.writeText(location.href); showToast('Copied URL.'); });
+      document.getElementById('toastClose').addEventListener('click', () => document.getElementById('toast').classList.add('hidden'));
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
